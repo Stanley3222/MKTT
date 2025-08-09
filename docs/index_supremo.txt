@@ -1,0 +1,155 @@
+/meu-curso
+   index.html          (Página inicial de vendas)
+   login.html          (Página de login)
+   curso.html          (Área de membros)
+   style.css           (Estilos)
+   script.js           (Funções básicas)
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Curso Exclusivo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Domine o Marketing Digital</h1>
+    <p>Aprenda do zero até o nível avançado e conquiste mais clientes.</p>
+    <a href="https://www.mercadopago.com.br" class="btn">Comprar agora</a>
+  </header>
+
+  <section>
+    <h2>O que você vai aprender</h2>
+    <ul>
+      <li>✅ Estratégias de vendas online</li>
+      <li>✅ Marketing de conteúdo</li>
+      <li>✅ Anúncios no Google e Facebook</li>
+      <li>✅ Funis de vendas automáticos</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>© 2025 Meu Curso - Todos os direitos reservados</p>
+  </footer>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Meu Curso</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Área de Aluno</h2>
+    <input type="text" id="usuario" placeholder="Usuário">
+    <input type="password" id="senha" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <p id="msg"></p>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Curso - Área de Membros</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Bem-vindo ao curso!</h1>
+    <a href="logout.html" class="btn">Sair</a>
+  </header>
+
+  <section>
+    <h2>Módulo 1: Introdução</h2>
+    <a href="#">📄 Apostila em PDF</a>
+    <br>
+    <iframe width="560" height="315" src="https://www.youtube.com/embed/SEU_VIDEO" frameborder="0" allowfullscreen></iframe>
+  </section>
+</body>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Pega o elemento do preço pelo ID
+    var precoElemento = document.getElementById("preco");
+    // Troca o texto para R$ 29,00
+    precoElemento.textContent = "R$ 29,00";
+  });
+</script><script>
+  document.addEventListener("DOMContentLoaded", function() {
+    // Seleciona todos os elementos com essa classe
+    var precos = document.querySelectorAll(".preco-produto");
+    precos.forEach(function(item) {
+      item.textContent = "R$ 29,00";
+    });
+  });
+</script>
+<?php
+$email = "rose.olserra";
+$token = ""; // token do PagBank
+
+// Dados do pedido
+$body = [
+    "reference_id" => uniqid(),
+    "description" => "Curso Online",
+    "amount" => [
+        "value" => 2900, // em centavos (R$ 29,00)
+        "currency" => "BRL"
+    ],
+    "payment_method" => [
+        "type" => "PIX"
+    ]
+];
+
+// Envia requisição para PagBank
+$ch = curl_init();
+curl_setopt($ch, CURLOPT_URL, "https://api.pagseguro.com/orders");
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_HTTPHEADER, [
+    "Authorization: ".$token,
+    "Content-Type: application/json"
+]);
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+$response = curl_exec($ch);
+curl_close($ch);
+
+$data = json_decode($response, true);
+
+// Mostra QR Code
+echo "<h1>Pague com Pix</h1>";
+echo "<img src='data:image/png;base64,".base64_encode(file_get_contents($data['qr_codes'][0]['links'][0]['href']))."'>";
+echo "<p>Ou copie e cole no app do banco:</p>";
+echo "<textarea>".$data['qr_codes'][0]['text']."</textarea>";
+?>
+<?php
+// Recebe dados do PagBank
+$dados = json_decode(file_get_contents("php://input"), true);
+
+// Confirma pagamento
+if (isset($dados['payment_status']) && $dados['payment_status'] == 'PAID') {
+    $pedido = $dados['reference_id'];
+    
+    // Marca como pago (exemplo: salva em um arquivo)
+    file_put_contents("pagos.txt", $pedido.PHP_EOL, FILE_APPEND);
+}
+
+http_response_code(200);
+?>
+<?php
+$pedido = $_GET['ref'] ?? '';
+$pagos = file("pagos.txt", FILE_IGNORE_NEW_LINES);
+
+if (in_array($pedido, $pagos)) {
+    echo "<h1>Bem-vindo ao curso!</h1>";
+} else {
+    echo "<h1>Pagamento não confirmado!</h1>";
+}
+?>
+
